@@ -1,0 +1,23 @@
+.knowledge-panel { margin: 24px 0; padding: 22px; background: #fff; border: 1px solid #d3dfd6; border-radius: 12px; }
+.knowledge-panel h2 { margin: 0 0 8px; font-size: 21px; }
+.knowledge-panel h3 { margin: 8px 0; font-size: 17px; }
+.knowledge-panel p { margin: 8px 0; }
+.knowledge-panel details { margin: 14px 0; padding: 12px; background: #f5f8f6; border-radius: 8px; }
+.knowledge-panel summary { cursor: pointer; font-weight: 600; }
+.knowledge-panel form { display: grid; gap: 10px; margin-top: 12px; }
+.knowledge-panel label { display: grid; gap: 3px; }
+.knowledge-panel input, .knowledge-panel select, .knowledge-panel textarea { box-sizing: border-box; width: 100%; font: inherit; padding: 8px; border: 1px solid #c4d2c8; border-radius: 5px; color: #273e34; background: white; }
+.knowledge-panel textarea { resize: vertical; min-height: 88px; }
+.knowledge-row { display: flex; flex-wrap: wrap; align-items: end; gap: 10px; }
+.knowledge-row > label { flex: 1 1 170px; }
+.knowledge-row .knowledge-checkbox { display: flex; align-items: center; }
+.knowledge-checkbox input { width: auto; }
+.knowledge-help { font-size: 14px; color: #65746b; }
+.knowledge-card { margin: 10px 0; padding: 12px; border: 1px solid #d3dfd6; border-radius: 7px; overflow-wrap: anywhere; }
+.knowledge-card blockquote { margin: 8px 0; padding-left: 12px; border-left: 3px solid #94b59d; white-space: pre-wrap; }
+.knowledge-card a { color: #245a3d; }
+.knowledge-card button { padding: 5px 10px; margin: 4px; }
+.knowledge-status { min-height: 24px; white-space: pre-wrap; }
+.knowledge-warning { color: #8a4b1d; }
+.knowledge-map { width: 100%; max-width: 430px; height: 300px; display: block; background: #f5f8f6; margin: 12px 0; }
+@media (max-width: 600px) { .knowledge-panel { padding: 14px; } .knowledge-panel button { white-space: normal; } }

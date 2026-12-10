@@ -1,0 +1,7 @@
+GlamVelvetSofa — Eric Chadwick, © 2021 Wayfair, LLC.
+Licensed under Creative Commons Attribution 4.0 International.
+https://creativecommons.org/licenses/by/4.0/
+Source: https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/GlamVelvetSofa
+The model is used as a furniture illustration. No product or brand affiliation is implied.
+Adaptations: selected the gray fabric variant, removed the display light and alternate
+variants, and centered and normalized the footprint to fit the project's dimensions.

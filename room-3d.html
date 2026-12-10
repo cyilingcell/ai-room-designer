@@ -1,0 +1,254 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>三维空房间</title>
+<link rel="stylesheet" href="./knowledge.css">
+<style>
+.furniture-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 14px 0;
+}
+.furniture-tools button,
+.furniture-tools select {
+  font: inherit;
+}
+button:disabled, select:disabled { opacity: 0.5; cursor: default; }
+body { margin: 0; background: #f3f6f4; color: #273e34;
+       font: 16px/1.7 "Microsoft YaHei", sans-serif; }
+main { max-width: 1100px; margin: 24px auto; padding: 0 20px; }
+header { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+h1 { font-size: 24px; margin: 0; }
+p { color: #65746b; }
+button { padding: 10px 16px; border: 1px solid #c9d5cc;
+         border-radius: 6px; background: white; color: #315b45; cursor: pointer; }
+#view { height: 65vh; min-height: 360px; border-radius: 12px; overflow: hidden; }
+canvas { display: block; touch-action: none; }
+</style>
+<script type="importmap">
+{"imports":{"three":"./vendor/three.module.js"}}
+</script>
+</head>
+<body>
+<main>
+<header>
+  <h1 id="title">三维空房间</h1>
+  <a href="/studio.html" style="color:#315b45;font-size:14px;">返回效果图工作台</a>
+  <button id="reset" type="button">恢复视角</button>
+</header>
+<p id="dimensions">正在读取房间数据……</p>
+<p id="sofa-asset-status" hidden></p>
+<section id="room-intake-panel" aria-label="文字录入房间"></section>
+<section id="room-panel" aria-label="房间尺寸设置"></section>
+<section id="openings-panel" aria-label="门窗设置"></section>
+<section id="furniture-library" aria-label="添加家具"></section>
+<div id="furniture-tools" class="furniture-tools">
+  <label for="furniture-select">家具：</label>
+  <select id="furniture-select" disabled></select>
+  <button type="button" data-dx="-0.1" disabled>左移10厘米</button>
+  <button type="button" data-dx="0.1" disabled>右移10厘米</button>
+  <button type="button" data-dz="-0.1" disabled>向后10厘米</button>
+  <button type="button" data-dz="0.1" disabled>向前10厘米</button>
+  <button type="button" data-turn="90" disabled>旋转90°</button>
+  <button type="button" id="undo-plan" disabled>撤销上一步</button>
+  <button type="button" id="redo-plan" disabled>重做</button>
+  <button type="button" id="save-plan" disabled>保存方案</button>
+</div>
+<p id="edit-message" role="status"></p>
+<section id="furniture-size-panel" aria-label="家具尺寸编辑"></section>
+<section id="layout-panel" aria-label="AI 布局建议"></section>
+<form id="ai-form" class="furniture-tools">
+  <label for="ai-instruction">告诉 AI：</label>
+  <input
+    id="ai-instruction"
+    type="text"
+    maxlength="1000"
+    required
+    placeholder="例如：把床的外部总宽度改为160厘米"
+    style="flex:1; min-width:220px; padding:10px; font:inherit;"
+  >
+  <button id="ask-ai" type="submit">让 AI 调整</button>
+</form>
+<p id="ai-message" role="status">
+  每次输入一个完整操作，例如“把床向右移动20厘米”或“把床的外部总宽度改为160厘米”。
+</p>
+<div class="furniture-tools">
+  <button id="walk-toggle" type="button">进入房间</button>
+  <span id="walk-message" role="status"></span>
+</div>
+<div id="view" role="img" aria-label="可用鼠标旋转、缩放的三维房间"></div>
+<p id="status" role="status">正在搭建房间……</p>
+<section id="budget-panel" aria-label="家具预算"></section>
+<section id="knowledge-panel" aria-label="设计资料助手"></section>
+</main>
+
+<script type="module">
+const status = document.getElementById("status");
+
+try {
+  // 1. 加载三维引擎和房间数据
+  const THREE = await import("three");
+  const { OrbitControls } = await import("./vendor/OrbitControls.js");
+  const response = await fetch("./room-result.json", { cache: "no-store" });
+  if (!response.ok) throw new Error("房间数据读取失败");
+  const room = await response.json();
+  const w = room.width_m, d = room.depth_m, h = room.height_m;
+  if (room.shape !== "矩形" || ![w, d, h].every(v => Number.isFinite(v) && v > 0)) {
+    throw new Error("请先确认矩形房间的宽度、进深和层高");
+  }
+
+  document.getElementById("title").textContent = (room.room_type || "房间") + " · 三维空房间";
+  document.getElementById("dimensions").textContent =
+    `宽 ${w} 米 · 进深 ${d} 米 · 层高 ${h} 米`;
+
+  // 2. 创建场景、相机和画布
+  const view = document.getElementById("view");
+  const scene = new THREE.Scene();
+  scene.background = new THREE.Color(0xeaf0eb);
+  const size = Math.max(w, d, h);
+  const camera = new THREE.PerspectiveCamera(45, 1, 0.01, size * 30);
+  camera.position.set(size * 1.2, size, size * 1.2);
+
+  const renderer = new THREE.WebGLRenderer({ antialias: true });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  view.appendChild(renderer.domElement);
+
+  scene.add(new THREE.HemisphereLight(0xffffff, 0xa9b6a8, 2));
+  const light = new THREE.DirectionalLight(0xffffff, 2);
+  light.position.set(4, 8, 5);
+  scene.add(light);
+
+  // 3. 创建带门洞的房间外壳
+  const { createRoomShell } = await import("./room-shell.js");
+  const { back, front, left, right } = createRoomShell(scene, room);
+
+    // 读取家具清单
+  const furnitureResponse = await fetch("./furniture.json", { cache: "no-store" });
+  if (!furnitureResponse.ok) throw new Error("家具清单读取失败");
+  const furniture = await furnitureResponse.json();
+  if (!Array.isArray(furniture)) throw new Error("家具清单必须是数组");
+
+  const { createFurnitureModel } = await import("./furniture-models.js");
+  let sofaTemplate = null;
+  if (furniture.some(item => item.type === "sofa")) {
+    const status = document.getElementById("sofa-asset-status");
+    try {
+      const { GLTFLoader } = await import("./vendor/loaders/GLTFLoader.js");
+      const asset = await new GLTFLoader().loadAsync("./vendor/furniture/glam-velvet-sofa.glb");
+      sofaTemplate = asset.scene;
+      sofaTemplate.traverse(object => {
+        if (object.isMesh) object.userData.sharedSofaMesh = true;
+      });
+      const credit = document.createElement("a");
+      credit.href = "./vendor/furniture/CREDITS.txt";
+      credit.textContent = "沙发模型署名";
+      status.append(credit);
+    } catch (error) {
+      status.textContent = "精细沙发模型加载失败，当前显示简化外形。刷新页面可重试。";
+      console.warn("Could not load sofa model", error);
+    }
+    status.hidden = false;
+  }
+  const buildFurniture = item => createFurnitureModel(item, sofaTemplate);
+
+  for (const item of furniture) {
+    scene.add(buildFurniture(item));
+  }
+  const { enableFurnitureControls } = await import("./furniture-controls.js");
+  const furnitureControls = enableFurnitureControls(
+    scene,
+    room,
+    furniture,
+    { createModel: buildFurniture }
+  );
+
+  const { enableFurnitureEditor } = await import("./furniture-editor.js");
+  enableFurnitureEditor(furnitureControls);
+  const { enableAIControls } = await import("./ai-controls.js");
+  enableAIControls(furnitureControls);
+  const { enableLayoutControls } = await import("./layout-controls.js");
+  enableLayoutControls({ room, furniture, furnitureControls });
+  const { enableBudgetControls } = await import("./budget-controls.js");
+  const budgetControls = enableBudgetControls(furniture);
+
+  const { enableRoomControls } = await import("./room-controls.js");
+  const roomControls = enableRoomControls({
+    room,
+    furniture,
+    furnitureControls,
+    budgetControls
+  });
+
+  const { enableRoomIntake } = await import("./room-intake.js");
+  enableRoomIntake({ room, roomControls, furnitureControls });
+  const { enableOpeningsControls } = await import("./openings-controls.js");
+  enableOpeningsControls({ room, furniture, furnitureControls, budgetControls });
+  const { enableFurnitureLibrary } = await import("./furniture-library.js");
+
+  enableFurnitureLibrary({
+    room,
+    furniture,
+    furnitureControls,
+    budgetControls
+  });
+  // 资料模块异常时仍可继续编辑、查看三维和漫游。
+  try {
+    const { enableKnowledgeControls } = await import("./knowledge-controls.js");
+    enableKnowledgeControls({ room, furniture, furnitureControls });
+  } catch (error) {
+    document.getElementById("knowledge-panel").textContent = "资料助手暂时不可用：" + error.message;
+    console.warn("Knowledge panel unavailable:", error);
+  }
+  const gridSize = Math.ceil(Math.max(w, d)) + 2;
+  const grid = new THREE.GridHelper(gridSize, gridSize * 2, 0xb7c5b9, 0xd3ddd4);
+  grid.position.y = -0.07;
+  scene.add(grid);
+
+  // 4. 允许鼠标旋转、缩放
+  const controls = new OrbitControls(camera, renderer.domElement);
+  controls.target.set(0, h * 0.35, 0);
+  controls.enableDamping = true;
+  controls.maxPolarAngle = Math.PI / 2 - 0.05;
+  controls.minDistance = 0.5;
+  controls.maxDistance = size * 6;
+  controls.update();
+  controls.saveState();
+  const { enableWalkControls } = await import("./walk-controls.js");
+
+  const walk = enableWalkControls({
+    camera, controls, view, room, furniture,
+    walls: { back, front, left, right }
+  });
+
+  document.getElementById("reset").onclick = () => walk.resetOverview();
+
+  function resize() {
+    camera.aspect = view.clientWidth / view.clientHeight;
+    camera.updateProjectionMatrix();
+    renderer.setSize(view.clientWidth, view.clientHeight);
+  }
+  new ResizeObserver(resize).observe(view);
+  resize();
+
+  renderer.setAnimationLoop(time => {
+    walk.update(time);
+    renderer.render(scene, camera);
+  });
+
+  const doorHint = room.doors === null ? "房门尚未录入"
+    : `房门 ${room.doors.length} 扇 · 橙色为演示开门预留区`;
+  const windowHint = room.windows === null ? "窗户尚未录入"
+    : `窗户 ${room.windows.length} 扇 · 蓝色窗前区域深20厘米，高过窗台的家具需避让`;
+  status.textContent = "左键拖动旋转 · 滚轮缩放 · 剖视显示 · " + doorHint + " · " + windowHint;
+} catch (error) {
+  status.textContent = "预览失败：" + error.message;
+  console.error(error);
+}
+</script>
+</body>
+</html>

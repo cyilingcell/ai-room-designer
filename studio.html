@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Room Designer · 让房间成为喜欢的样子</title>
+  <meta name="description" content="说出你的生活需求，选择喜欢的风格，查看经过布局检查的房间设计与GPU渲染效果图。">
+  <link rel="stylesheet" href="/studio.css">
+  <link rel="stylesheet" href="/studio-type.css">
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="/studio.html" aria-label="Room Designer 首页"><span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 32 32"><path d="M7 27V5h18v22M7 27h18M13 27V12h12M20 19h1"/></svg></span><span>ROOM DESIGNER<small>让空间，懂生活。</small></span></a>
+    <nav aria-label="主要导航"><a class="nav-active" href="/studio.html" aria-current="page">设计工作台</a><a href="/room-3d.html">房间与三维</a></nav>
+    <button type="button" class="quiet-button" id="history-toggle"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16v14H4zM8 3v6M16 3v6M8 13h8M8 17h5"/></svg>我的设计</button>
+  </header>
+  <main class="studio-shell">
+    <div class="intro"><div><p class="eyebrow">YOUR SPACE, REIMAGINED</p><h1>把喜欢的生活，搬进房间。</h1><p class="intro-copy">告诉我你的想法，一起找到更适合你的空间。</p></div><div class="room-pill"><span class="room-icon" aria-hidden="true">⌑</span><span id="room-summary">正在读取房间……</span><a href="/room-3d.html">修改</a></div></div>
+    <div id="load-error" class="inline-message" role="alert" hidden></div>
+    <div class="workspace">
+      <aside class="design-sidebar" aria-label="设计需求与风格">
+        <form id="design-form">
+          <div class="section-heading"><h2>你想怎样生活？</h2><span>从一句话开始</span></div>
+          <label class="sr-only" for="design-brief">描述你的房间设计需求</label>
+          <textarea id="design-brief" maxlength="1000" required rows="4" placeholder="例如：重新安排床、衣柜和书桌，我喜欢温暖、简单的感觉。">请重新安排床、衣柜和书桌，我要生活中比较潮流的。</textarea>
+          <div id="context-banner" class="spatial-panel" hidden><p id="context-label"></p><button type="button" id="context-reset" class="quiet-button">改为从当前已保存布局开始</button></div>
+          <p class="spatial-help">可以说“加一个沙发和一张茶几”或“加一个带抽屉的玄关台”。常见落地家具有分类模型，其他家具用简化示意；没给的尺寸标为暂定。壁挂、吊装、嵌入式暂不支持。</p>
+          <div class="brief-chips" aria-label="补充需求"><button type="button" data-add="需要经常办公，重视工作区。">经常办公</button><button type="button" data-add="希望多些留白，显得宽敞。">多些留白</button><button type="button" data-add="只改风格，保留布局。">保留布局</button></div>
+          <div class="section-heading style-heading"><h2>选择喜欢的感觉</h2><span>风格随时可以换</span></div>
+          <fieldset id="style-options"><legend class="sr-only">房间风格</legend></fieldset>
+          <details class="optional-settings"><summary>需求如何变成方案</summary><p>需求、房间尺寸、家具、确认回答和本项目已审核参考摘录会发送给DeepSeek。它直接提出坐标与朝向，本地检查重叠、边界、预留区域及声明的几何目标；冲突会反馈给它修正。图片仍由你的GPU服务器渲染。</p></details>
+          <p id="ai-status" class="spatial-help" role="status"></p>
+          <button class="primary-button create-button" id="create-design" type="submit"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 2.6 6.4L21 12l-6.4 2.6L12 21l-2.6-6.4L3 12l6.4-2.6z"/></svg><span>生成我的设计方案</span></button>
+          <section id="spatial-questions" class="spatial-panel" aria-label="确认位置要求" aria-live="polite" hidden></section>
+          <p class="sidebar-footnote">先查看方案，确认后再采用。当前家具与预算会保留。</p>
+        </form>
+        <div class="room-facts"><div class="section-heading"><h2>已了解你的房间</h2><a href="/room-3d.html">查看详情</a></div><dl id="room-facts"></dl></div>
+      </aside>
+      <section class="design-stage" aria-label="设计方案与效果图">
+        <div class="stage-topline"><div><span class="stage-eyebrow" id="stage-eyebrow">从灵感开始</span><h2 id="stage-title">想象房间的新样子</h2></div><span class="connection-tag" id="connection-tag">GPU渲染待连接</span></div>
+        <div class="view-tabs" role="tablist" aria-label="方案视图"><button type="button" id="photo-tab" role="tab" aria-selected="true" aria-controls="photo-panel">效果图</button><button type="button" id="layout-tab" role="tab" aria-selected="false" aria-controls="layout-panel" disabled>布局核对</button></div>
+        <div id="photo-panel" role="tabpanel" aria-labelledby="photo-tab" class="photo-panel">
+          <img id="design-image" src="/design-assets/warm-contemporary.png" alt="温暖现代卧室风格参考，非当前房间渲染结果" fetchpriority="high">
+          <div class="image-badge" id="image-badge">温暖现代 · 风格参考，非当前方案</div>
+          <button id="enlarge-image" class="image-enlarge" type="button" aria-label="放大查看图片"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3H3v5M16 3h5v5M3 16v5h5M21 16v5h-5"/></svg></button>
+          <div class="image-caption" id="image-caption"><span>自然光、木质与柔软织物</span><p>先选定你喜欢的风格，再为你的房间生成专属效果图。</p></div>
+          <div class="render-overlay" id="render-overlay" hidden><span class="render-spinner" aria-hidden="true"></span><strong id="render-overlay-title">正在渲染你的房间</strong><p>GPU服务器正在计算材质与光线，完成后会保存图片。</p></div>
+        </div>
+        <div id="layout-panel" role="tabpanel" aria-labelledby="layout-tab" class="plan-panel" hidden><div id="layout-map"></div><p>以实际录入尺寸绘制。A后墙在上，C前墙在下；橙色为现有程序的门前预留区。深色短线表示床头、桌前或柜门一侧。</p></div>
+        <div class="stage-description"><div><p class="eyebrow" id="design-type">A LITTLE INSPIRATION</p><h3 id="design-heading">温暖现代，自在日常</h3><p id="design-description">浅木色与米白打底，点缀柔和绿色。用你喜欢的材质，让卧室成为放松的地方。</p></div><div id="palette" class="palette" aria-label="当前风格配色"></div></div>
+        <div id="concept-options" class="concept-options" role="group" aria-label="比较不同生活重点的设计方案" hidden></div>
+        <section id="spatial-readback" class="spatial-readback" aria-label="位置要求核验" hidden><h3>这套方案如何满足你的要求</h3><ul id="spatial-checks"></ul></section>
+        <section id="inventory-readback" class="spatial-readback" aria-label="家具清单与暂定尺寸" hidden><h3>家具清单与尺寸</h3><p id="inventory-summary"></p><ul id="inventory-items"></ul></section>
+        <div id="proposal-controls" class="proposal-controls" hidden><label>当前方案<select id="candidate-select"></select></label><label>画质<select id="render-quality"><option value="preview">预览 · 1280 × 960</option><option value="final">精细 · 1920 × 1440</option></select></label><label>视角<select id="render-viewpoint"><option value="overview">推荐视角</option><option value="reverse">另一视角</option></select></label></div>
+        <p id="studio-status" class="studio-status" role="status" aria-live="polite">选择一个风格，开始设计你的房间。</p>
+        <div id="result-actions" class="result-actions" hidden><button id="render-design" type="button" class="primary-button">渲染专属效果图</button><button id="adopt-design" type="button" class="outline-button">采用这套布局</button><button id="refine-design" type="button" class="quiet-button">继续调整这套</button><button id="undo-adoption" type="button" class="quiet-button" hidden>恢复采用前布局</button><a id="download-image" class="outline-button" hidden>下载效果图</a><button id="retry-job" class="quiet-button" type="button" hidden>重新查询渲染进度</button></div>
+        <details id="design-details" class="design-details" hidden><summary>方案说明与待核对信息</summary><ul id="design-notes"></ul></details>
+        <details id="design-diagnostics" class="design-details" hidden><summary>本次生成记录</summary><ul id="diagnostic-rounds"></ul><a id="download-diagnostics" download>下载检查记录</a></details>
+      </section>
+    </div>
+    <footer class="studio-footer"><p>每个设计，都从真实的生活开始。</p><div><a href="/room-3d.html">尺寸、家具与三维工具</a><button id="check-connection" type="button">检查渲染连接</button><span>Blender Cycles GPU · DeepSeek 辅助设计</span></div></footer>
+  </main>
+  <dialog id="history-dialog" class="history-dialog"><div class="dialog-heading"><h2>我的设计</h2><button type="button" data-close="history-dialog" aria-label="关闭我的设计">×</button></div><p class="dialog-help">方案和已完成图片保存在当前项目。加载方案不会改变当前房间。</p><div id="design-history"></div></dialog>
+  <dialog id="image-dialog" class="image-dialog"><button type="button" data-close="image-dialog" aria-label="关闭图片">×</button><img id="large-image" alt="房间图片大图"><p id="large-image-caption"></p></dialog>
+  <script type="module" src="/studio.js"></script>
+</body>
+</html>

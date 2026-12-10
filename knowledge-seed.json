@@ -1,0 +1,91 @@
+[
+  {
+    "id": "builtin-layout-boundaries-v1",
+    "document": {
+      "title": "当前原型的布局检查范围与待补充参数",
+      "domain": "layout",
+      "source": "本项目 furniture_schema.py、door_schema.py、window_schema.py；工程规则说明",
+      "source_url": null,
+      "source_date": "2026-11-30",
+      "applicable_to": "仅当前原型。不是人体工学标准、装修规范或厂商安装要求。",
+      "usage_rights": "项目自建工程知识卡",
+      "text": "当前程序检查矩形房间边界、家具占地重叠、门前简化预留区及高家具的窗前避让。\n柜门开启、抽屉拉出、椅子活动和通道是否可用，需要具体型号、实际使用面、所需净空及其依据，不能仅凭三维外观判断。\n活动空间工具按用户填写的距离生成一块矩形，检查其是否越界、与其他家具或演示开门预留区重叠。它不模拟转轴、椅子轨迹或全房可达性。\n房门预留采用门宽见方区域，窗前采用20厘米区域，均为现有原型简化规则。没有来源支持将这些数字作为行业标准。"
+    }
+  },
+  {
+    "id": "builtin-pax-installation-v1",
+    "document": {
+      "title": "PAX 904.582.35 柜体安装层高和配置区别",
+      "domain": "layout",
+      "source": "IKEA Netherlands 产品页，Good to know 与 Measurements；中文整理摘记",
+      "source_url": "https://www.ikea.com/nl/en/p/pax-wardrobe-frame-white-90458235/",
+      "source_date": "访问核对：2026-11-30；页面未注明更新日期",
+      "applicable_to": "荷兰页面货号904.582.35、75×58×236厘米PAX柜体。需核对购买地区、版本和包装说明；不能套用到其他衣柜。",
+      "usage_rights": "公开页面少量事实的中文整理与来源链接，不含图片或整篇转载",
+      "text": "该PAX柜体实际尺寸为宽74.8、深58.0、高236.4厘米，标题中的75×58×236厘米是标称规格。\n该页说明：直立组装所需最低层高为237厘米；如搭配滑门，最低层高为240厘米。两种配置不能混同。\n该页还要求双人组装并按包装内说明操作；柜体需要固定到墙上，固定件取决于实际墙体材料。门、铰链和内部配件另配。\n这些资料不能证明当前演示衣柜的柜门开启净空，也不能证明用户房子的墙体适合某种固定件。"
+    }
+  },
+  {
+    "id": "builtin-pax-product-v1",
+    "document": {
+      "title": "PAX 904.582.35 开放柜体规格卡",
+      "domain": "furniture",
+      "source": "IKEA Netherlands，Measurements / Good to know；中文事实整理",
+      "source_url": "https://www.ikea.com/nl/en/p/pax-wardrobe-frame-white-90458235/",
+      "source_date": "访问核对：2026-11-30；原页更新日期未知",
+      "applicable_to": "仅904.582.35开放柜体，不含门、铰链、内部配件。中国市场同名产品需重新核对货号及说明书。",
+      "usage_rights": "公开规格事实整理和链接",
+      "text": "PAX 904.582.35开放柜体实际外部宽0.748米、深0.58米、高2.364米；标称75×58×236厘米。\n开放柜体直立组装最低层高2.37米。滑门配置另有2.40米要求，门板还可能影响完整外部尺寸；当前结构化卡不代表滑门成品。\n不包含实时价格，不包含对用户现有衣柜的型号识别。",
+      "product": {"model": "PAX 904.582.35", "type": "wardrobe", "width_m": 0.748, "depth_m": 0.58, "height_m": 2.364, "min_ceiling_m": 2.37, "configuration": "开放柜体，直立安装；配门后需重新核对总尺寸与安装要求。"}
+    }
+  },
+  {
+    "id": "builtin-malm-product-v1",
+    "document": {
+      "title": "MALM 602.141.59 书桌规格卡",
+      "domain": "furniture",
+      "source": "IKEA Germany，Maße；中文事实整理",
+      "source_url": "https://www.ikea.com/de/de/p/malm-schreibtisch-weiss-60214159/",
+      "source_date": "访问核对：2026-11-30；原页更新日期未知",
+      "applicable_to": "德国页面白色MALM书桌602.141.59。不同地区、型号、安装朝向需核对。",
+      "usage_rights": "公开规格事实整理和链接",
+      "text": "MALM 602.141.59书桌外部宽140、深65、高73厘米；家具下方净高68厘米。\n这组外部尺寸可用于基础占地筛选，不代表任意椅子都能推入或拉出；需要椅子尺寸、扶手高度与拉出距离。价格仍由用户手工记录。",
+      "product": {"model": "MALM 602.141.59", "type": "desk", "width_m": 1.4, "depth_m": 0.65, "height_m": 0.73, "min_ceiling_m": null, "configuration": "白色书桌；椅子、使用面与抽屉操作空间未建模。"}
+    }
+  },
+  {
+    "id": "builtin-style-neutral-v1",
+    "document": {
+      "title": "浅木地板、温暖简单卧室的配色起点",
+      "domain": "style",
+      "source": "IKEA UK，How to get a soul-soothing bedroom；中文整理与条件化建议",
+      "source_url": "https://www.ikea.com/gb/en/ideas/how-to-get-a-soul-soothing-bedroom-pub8cbf2330/",
+      "source_date": "访问核对：2026-11-30；原页更新日期未知",
+      "applicable_to": "审美参考，非必须遵守的规则。用户尚未确认现有地板和墙面时，不推定其品牌、材质、色温或实测颜色。",
+      "usage_rights": "公开建议的简短中文整理，不含照片",
+      "text": "来源页面建议用中性米色、柔和绿色等相近色调，并讨论木质家具与天然纺织材料。配色是可尝试的审美方向，不是保证效果的标准。\n据此作出的项目建议：如果用户确认已有浅木地板且喜欢温暖简单，可先比较米白织物、浅木家具与少量柔绿点缀，再用实际房间的样板和光线确认。此句为条件化建议，不是对用户家现状的识别。\n仍需补充墙面颜色、地板实物或照片、喜欢与不喜欢的颜色；材料保养和可施工性应查询实际产品或交付资料。"
+    }
+  },
+  {
+    "id": "builtin-simulated-bedroom-v1",
+    "document": {
+      "title": "模拟案例：4.2×4.8米主卧，床衣柜书桌",
+      "domain": "cases",
+      "source": "项目自建模拟案例；2026-11-30交接数据的独立演示副本",
+      "source_url": null,
+      "source_date": "2026-11-30",
+      "applicable_to": "模拟房间，无现场测量、无真人反馈。案例家具与当前方案家具ID无关联，不能直接覆盖当前清单。",
+      "usage_rights": "项目自建模拟数据",
+      "text": "模拟主卧宽4.2米、进深4.8米、层高2.8米；左墙门、右墙窗，配置床、衣柜和书桌。\n该模拟案例仅演示相似房间检索和按当前房间重新计算，不表示真实居住体验良好，也没有用户试用反馈。\n案例迁移只按比例调整家具中心坐标并复核现有碰撞规则；若发生越界、门窗干涉或家具重叠，标记为不能直接迁移。",
+      "case": {
+        "simulated": true, "feedback": "未现场验证",
+        "room": {"room_type": "模拟主卧", "width_m": 4.2, "depth_m": 4.8, "height_m": 2.8, "shape": "矩形", "doors": [{"id": "case-door", "wall": "left", "offset_m": 2.8, "width_m": 0.9, "height_m": 2.1}], "windows": [{"id": "case-window", "wall": "right", "offset_m": 1.3, "width_m": 1.8, "height_m": 1.4, "sill_height_m": 0.9}]},
+        "furniture": [
+          {"id": "case-bed", "name": "模拟床", "type": "bed", "width_m": 1.6, "depth_m": 2.0, "height_m": 0.9, "x_m": 0.0, "z_m": -1.35, "rotation_deg": 0.0},
+          {"id": "case-wardrobe", "name": "模拟衣柜", "type": "wardrobe", "width_m": 1.8, "depth_m": 0.6, "height_m": 2.2, "x_m": 0.0, "z_m": 2.1, "rotation_deg": 0.0},
+          {"id": "case-desk", "name": "模拟书桌", "type": "desk", "width_m": 1.2, "depth_m": 0.6, "height_m": 0.75, "x_m": -1.5, "z_m": -2.1, "rotation_deg": 0.0}
+        ]
+      }
+    }
+  }
+]

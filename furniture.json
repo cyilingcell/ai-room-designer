@@ -1,0 +1,35 @@
+[
+    {
+        "id":  "case-bed",
+        "name":  "模拟床",
+        "type":  "bed",
+        "width_m":  1.6,
+        "depth_m":  2.0,
+        "height_m":  0.9,
+        "x_m":  0.0,
+        "z_m":  -1.35,
+        "rotation_deg":  0.0
+    },
+    {
+        "id":  "case-wardrobe",
+        "name":  "模拟衣柜",
+        "type":  "wardrobe",
+        "width_m":  1.8,
+        "depth_m":  0.6,
+        "height_m":  2.2,
+        "x_m":  0.0,
+        "z_m":  2.1,
+        "rotation_deg":  0.0
+    },
+    {
+        "id":  "case-desk",
+        "name":  "模拟书桌",
+        "type":  "desk",
+        "width_m":  1.2,
+        "depth_m":  0.6,
+        "height_m":  0.75,
+        "x_m":  -1.5,
+        "z_m":  -2.1,
+        "rotation_deg":  0.0
+    }
+]
